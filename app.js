@@ -1,11 +1,19 @@
 //Import Express JS
 const express = require("express");
+
+//Import All Routes
 const bookAllRoutes = require("./routes/book");
 const authorAllRoutes = require("./routes/author");
+
+//Import Mongoose
 const mongoose = require("mongoose");
 
+//Import Dotenv
+const dotenv = require("dotenv");
+dotenv.config();
+
 //Connection DataBase
-mongoose.connect("mongodb://localhost/ReadFlame")
+mongoose.connect(process.env.MONGO_URI)
         .then(() => console.log("Connected to mongodb"))
         .catch((error) => console.log("connection failed to mongodb", error));
 
@@ -21,5 +29,5 @@ app.use("/api/books", bookAllRoutes);
 app.use("/api/authors", authorAllRoutes);
 
 //Starting the server
-PORT = "5000";
-app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
+PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`Server is running in ${process.env.NODE_ENV} on port ${PORT}`));

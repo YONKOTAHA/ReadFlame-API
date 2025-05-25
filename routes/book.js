@@ -9,6 +9,7 @@ const asyncHandler = require("express-async-handler");
 const {Book,
        validateCreateBook,
        validateUpdateBook} = require("../models/Book");
+const { Author } = require("../models/Author");
 
 //Routes
 /**
@@ -20,7 +21,7 @@ const {Book,
 router.get("/" , asyncHandler(
     async (req,res) => {
         //Finding Book List
-        const BookList = await Book.find();
+        const BookList = await Book.find().populate("author");
         res.status(200).json(BookList);
     }
 ));
@@ -33,7 +34,7 @@ router.get("/" , asyncHandler(
 */
 router.get("/:id" , asyncHandler(
     async (req,res) => {
-        const book = await Book.findById(req.params.id);
+        const book = await Book.findById(req.params.id).populate("author");
         if(book){
             res.status(200).json(book);
         }
