@@ -2,28 +2,13 @@
 const express = require("express");
 const router = express.Router();
 
-//Import Joi 
-const Joi = require('joi');
+//Import Async handler
+const asyncHandler = require("express-async-handler");
 
-//Array of books
-const books = [
-    {
-        id: 1, 
-        title: "Harry potter",
-        author: "JK Rowlling",
-        description: "A fantasy series that shows a magic hidden world",
-        price: 100, 
-        cover: "soft cover"
-    },
-    {
-        id: 2, 
-        title: "wonder",
-        author: "RJ Palacio",
-        description: "shows how hard it was for a child with different genetics to integrate",
-        price: 100, 
-        cover: "soft cover"
-    },
-]
+//Import the Book Model
+const {Book,
+       validateCreateBook,
+       validateUpdateBook} = require("../models/Book");
 
 //Routes
 /**
@@ -32,9 +17,13 @@ const books = [
 *     @method      Get
 *     @access      Public
 */
-router.get("/" , (req,res) => {
-    res.status(200).json(books);
-})
+router.get("/" , asyncHandler(
+    async (req,res) => {
+        //Finding Book List
+        const BookList = await Book.find();
+        res.status(200).json(BookList);
+    }
+));
 
 /**
 *     @Role        Get Book By id
@@ -42,15 +31,17 @@ router.get("/" , (req,res) => {
 *     @method      Get
 *     @access      Public
 */
-router.get("/:id" , (req,res) => {
-    const book = books.find(b => b.id === parseInt(req.params.id));
-    if(book){
-        res.status(200).json(book);
+router.get("/:id" , asyncHandler(
+    async (req,res) => {
+        const book = await Book.findById(req.params.id);
+        if(book){
+            res.status(200).json(book);
+        }
+        else{
+            res.status(404).json({message: "Book not found!"});
+        }
     }
-    else{
-        res.status(404).json({ message: "Book not found" });
-    }
-})
+));
 
 /**
 *     @Role        Create New Book
@@ -58,25 +49,28 @@ router.get("/:id" , (req,res) => {
 *     @method      Post
 *     @access      Public
 */
-router.post("/" , (req,res) => {
-    //Input validation
-    const {error} = validateCreateBook(req.body);
-    if(error){
-        return res.status(400).json({message: error.details[0].message});
+router.post("/" , asyncHandler(
+    async (req,res) => {
+        //input validation
+        const {error} = validateCreateBook(req.body);
+        if(error){
+            res.status(400).json({message: error.details[0].message});
+        }
+        //Constructing Book object
+        const book = new Book(
+            {
+                title: req.body.title,
+                author: req.body.author,
+                description: req.body.description,
+                price: req.body.price,
+                cover: req.body.cover
+            }
+        );
+
+        const result = await book.save();
+        res.status(201).json(result);
     }
-    //Assigning from req.body
-    const book = {
-        id: books.length + 1,
-        title: req.body.title,
-        author: req.body.author,
-        description: req.body.description,
-        price: req.body.price,
-        cover: req.body.cover
-    }
-    //Book creation
-    books.push(book);
-    res.status(201).json(book);
-})
+));
 
 /**
 *     @Role        Update Book
@@ -84,21 +78,28 @@ router.post("/" , (req,res) => {
 *     @method      Put
 *     @access      Public
 */
-router.put("/:id" , (req,res) => {
-    //input Validation 
-    const {error} = validateUpdateBook(req.boy);
-    if(error){
-        return res.status(400).json({message : error.details[0].message});
+router.put("/:id" , asyncHandler(
+    async (req,res) => {
+        //input validation
+        const {error} = validateUpdateBook(req.body);
+        if(error){
+            res.status(400).json({message: error.details[0].message});
+        }
+        //Assign data 
+        const book = await Book.findByIdAndUpdate(req.params.id, {
+            $set: {
+                title: req.body.title,
+                author: req.body.author,
+                description: req.body.description,
+                price: req.body.price,
+                cover: req.body.cover,
+            }
+        }, {
+            new: true
+        })
+        res.status(200).json(book);
     }
-    //Check if the book exists
-    const book = books.find(bk => bk.id === parseInt(req.params.id));
-    if(book){
-        res.status(200).json({message : "book has been updated successfully!"});
-    }
-    else{
-        res.status(404).json({message : "book not found!"});
-    }
-})
+));
 
 /**
 *     @Role        Update Book
@@ -106,40 +107,18 @@ router.put("/:id" , (req,res) => {
 *     @method      Put
 *     @access      Public
 */
-router.delete("/:id" , (req, res) => {
-    //Check if the boom exists 
-    const book = books.find(bk => bk.id === parseInt(req.params.id));
-    if(book){
-        res.status(200).json({message : "book has been deleted successfully!"});
+router.delete("/:id" , asyncHandler(
+    async (req,res) => {
+        //check if the book exists
+        const book = await Book.findByIdAndDelete(req.params.id);
+        if(book){
+            res.status(200).json({message: "Book has been deleted!"});
+        }
+        else{
+            res.status(404).json({message: "Book not found!"});
+        }
     }
-    else{
-        res.status(404).json({message: "book not found"});
-    }
-})
+));
 
-//Validate Create Book
-function validateCreateBook(arg){
-     const schema = Joi.object({
-        title: Joi.string().trim().min(3).max(50).required(),
-        author: Joi.string().trim().min(3).max(50).required(),
-        description: Joi.string().trim().min(3).max(600).required(),
-        price: Joi.number().min(0).required(),
-        cover: Joi.string().trim().required(),
-    })
-
-    return schema.validate(arg);
-}
-//Validate Update Book
-function validateUpdateBook(arg){
-        const schema = Joi.object({
-        title: Joi.string().trim().min(3).max(50),
-        author: Joi.string().trim().min(3).max(50),
-        description: Joi.string().trim().min(3).max(600),
-        price: Joi.number().min(0),
-        cover: Joi.string().trim(),
-    })
-
-    return schema.validate(arg);
-}
 //Export the Router
 module.exports = router;
