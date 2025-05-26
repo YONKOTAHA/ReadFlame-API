@@ -4,6 +4,7 @@ const express = require("express");
 //Import All Routes
 const bookAllRoutes = require("./routes/book");
 const authorAllRoutes = require("./routes/author");
+const authRoutes = require("./routes/auth");
 
 //Import Mongoose
 const mongoose = require("mongoose");
@@ -11,6 +12,10 @@ const mongoose = require("mongoose");
 //Import Dotenv
 const dotenv = require("dotenv");
 dotenv.config();
+
+//Import costume error handler
+const {notFound,
+       errorHandler} = require("./middlewares/errors");
 
 //Connection DataBase
 mongoose.connect(process.env.MONGO_URI)
@@ -20,13 +25,17 @@ mongoose.connect(process.env.MONGO_URI)
 //Initialize APP
 const app = express();
 
-//Middlewares Apply
-//Express.json to help interpret the req.body by express framework
+//Express.json Middleware to help interpret the req.body by express framework
 app.use(express.json());
 
 //Routes
 app.use("/api/books", bookAllRoutes);
 app.use("/api/authors", authorAllRoutes);
+app.use("/api/auth", authRoutes);
+
+//Error handler middleware
+app.use(notFound);
+app.use(errorHandler);
 
 //Starting the server
 PORT = process.env.PORT || 5000;
