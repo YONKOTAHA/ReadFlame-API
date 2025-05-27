@@ -42,7 +42,7 @@ function verifyTokenAndIsAdmin(req,res,next) {
     })
 }
 
-//export the function
+//Export Functions
 module.exports = {
     verifyToken,
     verifyTokenAndPrivilege,
