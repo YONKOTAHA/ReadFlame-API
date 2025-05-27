@@ -1,27 +1,18 @@
 //Import Express JS
 const express = require("express");
 
-//Import All Routes
-const bookAllRoutes = require("./routes/book");
-const authorAllRoutes = require("./routes/author");
-const authRoutes = require("./routes/auth");
-const userRoutes = require("./routes/user");
-
-//Import Mongoose
-const mongoose = require("mongoose");
+//Import Connect to DB function
+const connectToDb = require("./config/db");
 
 //Import Dotenv
-const dotenv = require("dotenv");
-dotenv.config();
+require("dotenv").config();
 
 //Import costume error handler
 const {notFound,
        errorHandler} = require("./middlewares/errors");
 
 //Connection DataBase
-mongoose.connect(process.env.MONGO_URI)
-        .then(() => console.log("Connected to mongodb"))
-        .catch((error) => console.log("connection failed to mongodb", error));
+connectToDb();
 
 //Initialize APP
 const app = express();
@@ -30,12 +21,12 @@ const app = express();
 app.use(express.json());
 
 //Routes
-app.use("/api/books", bookAllRoutes);
-app.use("/api/authors", authorAllRoutes);
-app.use("/api/auth", authRoutes);
-app.use("/api/user", userRoutes);
+app.use("/api/books", require("./routes/book"));
+app.use("/api/authors", require("./routes/author"));
+app.use("/api/auth", require("./routes/auth"));
+app.use("/api/user", require("./routes/user"));
 
-//Error handler middleware
+//Error handler middlewares
 app.use(notFound);
 app.use(errorHandler);
 

@@ -8,9 +8,6 @@ const bcrypt = require("bcryptjs");
 //Import Async Handler
 const asyncHandler = require("express-async-handler");
 
-//Import JWT
-const jwt = require("jsonwebtoken");
-
 //Import User Model
 const {User,
        validateRegisterUser,
@@ -46,7 +43,8 @@ router.post("/register", asyncHandler(
             passWord: req.body.passWord,
         });
         const result = await user.save();
-        const token = jwt.sign({id: user._id, isAdmin: user.isAdmin}, process.env.JWT_SECRET_KEY);
+        //Generate Token
+        const token = user.generateToken();
         //Excluding the Password
         const { passWord, ...other } = result._doc;
         res.status(201).json({...other, token});
@@ -76,7 +74,8 @@ router.post("/login", asyncHandler(
         if(!isPassWordMatched){
             res.status(400).json({message: "Email or password is not valid!"});
         }
-        const token = jwt.sign({id: user._id, isAdmin: user.isAdmin}, process.env.JWT_SECRET_KEY);
+        //Generate Token
+        const token = user.generateToken();
         const { passWord, ...other} = user._doc;
         res.status(200).json({...other, token});
         

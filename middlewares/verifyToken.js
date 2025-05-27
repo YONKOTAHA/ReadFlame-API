@@ -39,12 +39,11 @@ function verifyTokenAndIsAdmin(req,res,next) {
         else{
             res.status(403).json({message: "action not allowed!"});
         }
-    })
+    });
 }
 
 //Export Functions
 module.exports = {
-    verifyToken,
     verifyTokenAndPrivilege,
     verifyTokenAndIsAdmin
 }

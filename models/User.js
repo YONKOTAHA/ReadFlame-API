@@ -4,6 +4,9 @@ const mongoose = require("mongoose");
 //Import Joi
 const Joi = require("joi");
 
+//Import JWT
+const jwt = require("jsonwebtoken");
+
 //Creating User schema
 const UserSchema = new mongoose.Schema({
     email: {
@@ -33,6 +36,11 @@ const UserSchema = new mongoose.Schema({
         default: false
     },
 }, {timestamps: true});
+
+//Generate Token Function
+UserSchema.methods.generateToken = function (){
+    return jwt.sign({id: this._id, isAdmin: this.isAdmin}, process.env.JWT_SECRET_KEY);
+}
 
 //Creating User Model
 const User = mongoose.model("User", UserSchema);

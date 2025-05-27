@@ -9,7 +9,9 @@ const asyncHandler = require("express-async-handler");
 const {Book,
        validateCreateBook,
        validateUpdateBook} = require("../models/Book");
-const { Author } = require("../models/Author");
+
+//Import Verify Admin Privilege
+const {verifyTokenAndPrivilege} = require("../middlewares/verifyToken");
 
 //Routes
 
@@ -33,7 +35,7 @@ router.get("/" , asyncHandler(
 *     @method      Get
 *     @access      Public
 */
-router.get("/:id" , asyncHandler(
+router.get("/:id", asyncHandler(
     async (req,res) => {
         const book = await Book.findById(req.params.id).populate("author");
         if(book){
@@ -49,9 +51,9 @@ router.get("/:id" , asyncHandler(
 *     @Role        Create New Book
 *     @EndPoint    /api/books
 *     @method      Post
-*     @access      Public
+*     @access      Protected (only admin)
 */
-router.post("/" , asyncHandler(
+router.post("/" ,verifyTokenAndPrivilege, asyncHandler(
     async (req,res) => {
         //input validation
         const {error} = validateCreateBook(req.body);
@@ -78,9 +80,9 @@ router.post("/" , asyncHandler(
 *     @Role        Update Book
 *     @EndPoint    /api/books/:id
 *     @method      Put
-*     @access      Public
+*     @access      Protected (only admin)
 */
-router.put("/:id" , asyncHandler(
+router.put("/:id" ,verifyTokenAndPrivilege, asyncHandler(
     async (req,res) => {
         //input validation
         const {error} = validateUpdateBook(req.body);
@@ -88,7 +90,7 @@ router.put("/:id" , asyncHandler(
             res.status(400).json({message: error.details[0].message});
         }
         //Assign data 
-        const book = await Book.findByIdAndUpdate(req.params.id, {
+        const updatedBook = await Book.findByIdAndUpdate(req.params.id, {
             $set: {
                 title: req.body.title,
                 author: req.body.author,
@@ -99,7 +101,7 @@ router.put("/:id" , asyncHandler(
         }, {
             new: true
         })
-        res.status(200).json(book);
+        res.status(200).json(updatedBook);
     }
 ));
 
@@ -107,9 +109,9 @@ router.put("/:id" , asyncHandler(
 *     @Role        Update Book
 *     @EndPoint    /api/books/:id
 *     @method      Put
-*     @access      Public
+*     @access      Protected (only admin)
 */
-router.delete("/:id" , asyncHandler(
+router.delete("/:id" ,verifyTokenAndPrivilege, asyncHandler(
     async (req,res) => {
         //check if the book exists
         const book = await Book.findByIdAndDelete(req.params.id);

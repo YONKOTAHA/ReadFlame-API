@@ -10,6 +10,9 @@ const {Author,
        validateCreateAuthor,
        validateUpdateAuthor} = require("../models/Author");
 
+//Import verify Admin Privilege
+const {verifyTokenAndIsAdmin} = require("../middlewares/verifyToken");
+
 //Routes
 
 /**
@@ -48,9 +51,9 @@ router.get("/:id" , asyncHandler(
 *     @Role        Create New Author
 *     @EndPoint    /api/authors
 *     @method      Post
-*     @access      Public
+*     @access      Protected (only admin)
 */
-router.post("/" , asyncHandler(
+router.post("/" ,verifyTokenAndIsAdmin, asyncHandler(
     async (req,res) => {
     //input Validation
     const {error} = validateCreateAuthor(req.body);
@@ -75,9 +78,9 @@ router.post("/" , asyncHandler(
 *     @Role        Update Author
 *     @EndPoint    /api/authors/:id
 *     @method      Put
-*     @access      Public
+*     @access      Protected (only admin)
 */
-router.put("/:id" , asyncHandler(
+router.put("/:id" ,verifyTokenAndIsAdmin, asyncHandler(
    async (req,res) => {
    //input validation
    const {error} = validateUpdateAuthor(req.body);
@@ -85,7 +88,7 @@ router.put("/:id" , asyncHandler(
       return res.status(400).json({message : error.details[0].message});
    }
   //Assign data
-  const author = await Author.findByIdAndUpdate(req.params.id, {
+  const updatedAuthor = await Author.findByIdAndUpdate(req.params.id, {
        $set: {
           firstName: req.body.firstName,
           lastName: req.body.lastName,
@@ -93,7 +96,7 @@ router.put("/:id" , asyncHandler(
           image: req.body.image,
         }
    }, { new: true });
-   res.status(200).json(author);
+   res.status(200).json(updatedAuthor);
 }
 ));
 
@@ -101,9 +104,9 @@ router.put("/:id" , asyncHandler(
 *     @Role        Delete Author
 *     @EndPoint    /api/authors/:id
 *     @method      Delete
-*     @access      Public
+*     @access      Protected (only admin)
 */
-router.delete("/:id" , asyncHandler(
+router.delete("/:id" ,verifyTokenAndIsAdmin, asyncHandler(
     async (req,res) => {
     //checking if the author exists
     const author = await Author.findByIdAndDelete(req.params.id);
