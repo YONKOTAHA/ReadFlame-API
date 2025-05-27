@@ -43,7 +43,6 @@ function validateRegisterUser(arg){
         email: Joi.string().trim().min(5).max(50).required().email(),
         userName: Joi.string().trim().min(2).max(50).required(),
         passWord: Joi.string().trim().min(5).required(),
-        isAdmin: Joi.bool(),
     });
     return schema.validate(arg);
 }
@@ -63,7 +62,6 @@ function validateUpdateUser(arg){
         email: Joi.string().trim().min(5).max(50).email(),
         userName: Joi.string().trim().min(2).max(50),
         passWord: Joi.string().trim().min(5),
-        isAdmin: Joi.bool(),
     });
     return schema.validate(arg);
 }
