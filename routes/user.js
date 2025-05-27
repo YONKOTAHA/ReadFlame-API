@@ -5,9 +5,6 @@ const router = express.Router();
 //Import Async handler
 const asyncHandler = require("express-async-handler");
 
-//Import JWT
-const jwt = require("jsonwebtoken");
-
 //Import Bcrypt Js
 const bcrypt = require("bcryptjs");
 
@@ -25,7 +22,7 @@ const {verifyTokenAndPrivilege,
 *     @Role        Update User
 *     @EndPoint    /api/user/:id
 *     @method      Put
-*     @access      Private (only account owner or admin)
+*     @access      Protected (only account owner or admin)
 */
 router.put("/:id", verifyTokenAndPrivilege, asyncHandler(
     async (req,res) => {
@@ -58,7 +55,7 @@ router.put("/:id", verifyTokenAndPrivilege, asyncHandler(
 *     @Role        Get All Users
 *     @EndPoint    /api/user
 *     @method      Get
-*     @access      Private (only admin)
+*     @access      Protected (only admin)
 */
 router.get("/", verifyTokenAndIsAdmin, asyncHandler(
     async (req,res) => {
@@ -72,7 +69,7 @@ router.get("/", verifyTokenAndIsAdmin, asyncHandler(
 *     @Role        Get User By ID
 *     @EndPoint    /api/user/:id
 *     @method      Get
-*     @access      Private (only account owner or admin)
+*     @access      Protected (only account owner or admin)
 */
 router.get("/:id", verifyTokenAndPrivilege, asyncHandler(
     async (req,res) => {
@@ -91,7 +88,7 @@ router.get("/:id", verifyTokenAndPrivilege, asyncHandler(
 *     @Role        Delete User
 *     @EndPoint    /api/user/:id
 *     @method      Delete
-*     @access      Private (only account owner or admin)
+*     @access      Protected (only account owner or admin)
 */
 router.delete("/:id", verifyTokenAndPrivilege, asyncHandler(
     async (req,res) => {
