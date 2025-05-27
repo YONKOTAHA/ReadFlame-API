@@ -17,6 +17,7 @@ const {User,
        validateLoginUser} = require("../models/User");
 
 //Routes
+
 /**
 *     @Role        Register New User
 *     @EndPoint    /api/auth/register
@@ -28,7 +29,7 @@ router.post("/register", asyncHandler(
         //input validation
         const {error} = validateRegisterUser(req.body);
         if(error){
-            res.status(400).json({message: error.details[0].message});
+            return res.status(400).json({message: error.details[0].message});
         }
         //checking if the user exists
         let user = await User.findOne({email : req.body.email});
@@ -63,7 +64,7 @@ router.post("/login", asyncHandler(
         //input validation
         const {error} = validateLoginUser(req.body);
         if(error){
-            res.status(400).json({message: error.details[0].message});
+            return res.status(400).json({message: error.details[0].message});
         }
         //check if the user exists
         let user = await User.findOne({email: req.body.email});
@@ -82,4 +83,5 @@ router.post("/login", asyncHandler(
     }
 ));
 
+//Export Router
 module.exports = router;

@@ -20,6 +20,7 @@ const {verifyTokenAndPrivilege,
        verifyTokenAndIsAdmin} = require("../middlewares/verifyToken");
 
 //Routes
+
 /**
 *     @Role        Update User
 *     @EndPoint    /api/user/:id
@@ -53,7 +54,6 @@ router.put("/:id", verifyTokenAndPrivilege, asyncHandler(
     }
 ));
 
-//Routes
 /**
 *     @Role        Get All Users
 *     @EndPoint    /api/user
@@ -65,6 +65,44 @@ router.get("/", verifyTokenAndIsAdmin, asyncHandler(
         //Users list 
         const userList = await User.find().select("-passWord");
         res.status(200).json(userList);
+    }
+));
+
+/**
+*     @Role        Get User By ID
+*     @EndPoint    /api/user/:id
+*     @method      Get
+*     @access      Private (only account owner or admin)
+*/
+router.get("/:id", verifyTokenAndPrivilege, asyncHandler(
+    async (req,res) => {
+        //Retrieve user
+        const user = await User.findById(req.params.id).select("-passWord");
+        if(user){
+            res.status(200).json(user);
+        }
+        else{
+            res.status(404).json({message : "user not found!"});
+        }
+    }
+));
+
+/**
+*     @Role        Delete User
+*     @EndPoint    /api/user/:id
+*     @method      Delete
+*     @access      Private (only account owner or admin)
+*/
+router.delete("/:id", verifyTokenAndPrivilege, asyncHandler(
+    async (req,res) => {
+        //Find the user
+        const user = await User.findByIdAndDelete(req.params.id);
+        if(user){
+            res.status(200).json({message: "user has been deleted!"});
+        }
+        else{
+            res.status(404).json({message: "user not found!"});
+        }
     }
 ));
 
