@@ -43,7 +43,6 @@ router.post("/register", asyncHandler(
             email: req.body.email,
             userName: req.body.userName,
             passWord: req.body.passWord,
-            isAdmin: req.body.isAdmin,
         });
         const result = await user.save();
         const token = jwt.sign({id: user._id, isAdmin: user.isAdmin}, process.env.JWT_SECRET_KEY);

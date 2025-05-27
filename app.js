@@ -5,6 +5,7 @@ const express = require("express");
 const bookAllRoutes = require("./routes/book");
 const authorAllRoutes = require("./routes/author");
 const authRoutes = require("./routes/auth");
+const userRoutes = require("./routes/user");
 
 //Import Mongoose
 const mongoose = require("mongoose");
@@ -32,6 +33,7 @@ app.use(express.json());
 app.use("/api/books", bookAllRoutes);
 app.use("/api/authors", authorAllRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/user", userRoutes);
 
 //Error handler middleware
 app.use(notFound);
