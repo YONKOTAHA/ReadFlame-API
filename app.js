@@ -17,6 +17,9 @@ connectToDb();
 //Initialize APP
 const app = express();
 
+//Setting the ejs view engine
+app.set('view engine', 'ejs');
+
 //Express.json Middleware to help interpret the req.body by express framework
 app.use(express.json());
 
@@ -25,6 +28,7 @@ app.use("/api/books", require("./routes/book"));
 app.use("/api/authors", require("./routes/author"));
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/user", require("./routes/user"));
+app.use("/password", require("./routes/password"));
 
 //Error handler middlewares
 app.use(notFound);
