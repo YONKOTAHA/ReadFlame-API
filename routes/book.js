@@ -24,8 +24,18 @@ const {verifyTokenAndPrivilege} = require("../middlewares/verifyToken");
 router.get("/" , asyncHandler(
     async (req,res) => {
         //Finding Book List
-        const BookList = await Book.find().populate("author");
-        res.status(200).json(BookList);
+        const {minPrice, maxPrice} = req.query;
+        let BookList
+        if(minPrice && maxPrice){
+            BookList =  await Book.find({price : {$gte: minPrice, $lte: maxPrice}}).populate("author");
+            res.status(200).json(BookList);
+        }
+        else{
+            BookList = await Book.find().populate("author");
+             res.status(200).json(BookList);
+        }
+       
+       
     }
 ));
 
