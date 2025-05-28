@@ -16,17 +16,13 @@ const {Book,
 */
 const getAllBooks =  asyncHandler(
     async (req,res) => {
-        //Finding Book List
-        const {minPrice, maxPrice} = req.query;
+        //Finding Book List and Price filter
+        const {pageNumber, booksPerPage, minPrice, maxPrice} = req.query;
         let BookList
         if(minPrice && maxPrice){
             BookList =  await Book.find({price : {$gte: minPrice, $lte: maxPrice}}).populate("author");
             res.status(200).json(BookList);
         }
-        else{
-            BookList = await Book.find().populate("author");
-             res.status(200).json(BookList);
-        }   
     }
 );
 

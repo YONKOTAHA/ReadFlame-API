@@ -23,7 +23,7 @@ const {verifyTokenAndIsAdmin} = require("../middlewares/verifyToken");
 */
 router.get("/" , asyncHandler(
     async (req,res) => {
-      //Finding Author List
+      //Finding Author List and Pagination
       const {pageNumber, authorsPerPage} = req.query;
       const AuthorList = await Author.find()
                                      .skip((pageNumber - 1) * authorsPerPage)

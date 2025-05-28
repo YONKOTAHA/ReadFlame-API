@@ -12,12 +12,14 @@ const {getAllBooks,
 //Import Verify Admin Privilege
 const {verifyTokenAndPrivilege} = require("../middlewares/verifyToken");
 
-//Routes
-router.get("/", getAllBooks);
-router.get("/:id", getBookById);
-router.post("/", verifyTokenAndPrivilege, createNewBook);
-router.put("/:id", verifyTokenAndPrivilege, updateBook);
-router.delete("/:id" ,verifyTokenAndPrivilege, deleteBook);
+//Route : api/books End Point
+router.route("/").get(getAllBooks)
+                 .post(verifyTokenAndPrivilege, createNewBook);
+
+//Route : api/books/:id End Point
+router.route("/:id").get(getBookById)
+                    .put(verifyTokenAndPrivilege, updateBook)
+                    .delete(verifyTokenAndPrivilege, deleteBook);
 
 //Export the Router
 module.exports = router;
