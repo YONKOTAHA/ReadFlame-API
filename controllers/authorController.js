@@ -104,11 +104,12 @@ const updateAuthor = asyncHandler(
 *     @access      Protected (only admin)
 */
 const deleteAuthor = asyncHandler(
-    async (req,res) => {
+    async (req,res,next) => {
     //checking if the author exists
     const author = await Author.findByIdAndDelete(req.params.id);
     if(author){
         res.status(200).json({message: "Author has been deleted!"});
+        next();
     }
     else{
         res.status(404).json({message: "Author not found!"});

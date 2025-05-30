@@ -9,6 +9,8 @@ const {getAllAuthors,
        updateAuthor,
        deleteAuthor} = require("../controllers/authorController");
 
+const {deleteAuthorBooks} = require("../controllers/bookController");
+
 //Import verify Admin Privilege
 const {verifyTokenAndIsAdmin} = require("../middlewares/verifyToken");
 
@@ -18,9 +20,8 @@ router.route("/").get(getAllAuthors)
 
 //Route : api/authors/:id End Point
 router.route("/:id").get(getAuthorById)
-                    .post(verifyTokenAndIsAdmin, createNewAuthor)
                     .put(verifyTokenAndIsAdmin, updateAuthor)
-                    .delete(verifyTokenAndIsAdmin, deleteAuthor);
+                    .delete(verifyTokenAndIsAdmin, deleteAuthor, deleteAuthorBooks);
 
 //Export the Router
 module.exports = router;
