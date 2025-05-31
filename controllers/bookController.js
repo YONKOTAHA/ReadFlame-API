@@ -123,7 +123,7 @@ const deleteBook = asyncHandler(
 
 /**
 *     @Role        Delete Books Of deleted Author
-*     @EndPoint    /api/books/:id
+*     @EndPoint    /api/authors/:id
 *     @method      Delete
 *     @access      Protected (only admin)
 */
