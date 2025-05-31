@@ -17,7 +17,7 @@ const {Book,
 const getAllBooks =  asyncHandler(
     async (req,res) => {
         //Finding Book List and Price filter
-        const {pageNumber, booksPerPage, minPrice, maxPrice} = req.query;
+        const {minPrice, maxPrice} = req.query;
         let BookList
         if(minPrice && maxPrice){
             BookList =  await Book.find({price : {$gte: minPrice, $lte: maxPrice}}).populate("author");
@@ -121,11 +121,31 @@ const deleteBook = asyncHandler(
     }
 );
 
+/**
+*     @Role        Delete Books Of deleted Author
+*     @EndPoint    /api/authors/:id
+*     @method      Delete
+*     @access      Protected (only admin)
+*/
+const deleteAuthorBooks= asyncHandler(
+    async (req,res) => {
+        //check if the book exists
+        const book = await Book.deleteMany({author : req.params.id});
+        if(book){
+            res.status(200).json({message: "Book has been deleted!"});
+        }
+        else{
+            res.status(404).json({message: "Book not found!"});
+        }
+    }
+);
+
 //Export Router handlers
 module.exports = {
     getAllBooks,
     getBookById,
     createNewBook,
     updateBook,
-    deleteBook
+    deleteBook,
+    deleteAuthorBooks
 };

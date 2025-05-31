@@ -10,16 +10,16 @@ const {getAllBooks,
        deleteBook} = require("../controllers/bookController");
 
 //Import Verify Admin Privilege
-const {verifyTokenAndPrivilege} = require("../middlewares/verifyToken");
+const {verifyTokenAndIsAdmin} = require("../middlewares/verifyToken");
 
 //Route : api/books End Point
 router.route("/").get(getAllBooks)
-                 .post(verifyTokenAndPrivilege, createNewBook);
+                 .post(verifyTokenAndIsAdmin, createNewBook);
 
 //Route : api/books/:id End Point
 router.route("/:id").get(getBookById)
-                    .put(verifyTokenAndPrivilege, updateBook)
-                    .delete(verifyTokenAndPrivilege, deleteBook);
+                    .put(verifyTokenAndIsAdmin, updateBook)
+                    .delete(verifyTokenAndIsAdmin, deleteBook);
 
 //Export the Router
 module.exports = router;
