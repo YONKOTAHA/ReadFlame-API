@@ -39,11 +39,9 @@ const registerNewUser = asyncHandler(
             passWord: req.body.passWord,
         });
         const result = await user.save();
-        //Generate Token
-        const token = user.generateToken();
         //Excluding the Password
         const { passWord, ...other } = result._doc;
-        res.status(201).json({...other, token});
+        res.status(201).json({...other});
     }
 );
 
